@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
+import { fetchTrusting } from "./net";
+
 export function targetTriple(): string {
   return `${process.platform === "darwin" ? "darwin" : "linux"}-${
     process.arch === "arm64" ? "arm64" : "x64"
@@ -26,7 +28,7 @@ export async function fetchVerified(
   tarball: string,
   onProgress?: (fraction: number) => void,
 ): Promise<string> {
-  const response = await fetch(url);
+  const response = await fetchTrusting(url);
   if (!response.ok || !response.body) {
     throw new Error(`download failed (${response.status} from ${url})`);
   }
