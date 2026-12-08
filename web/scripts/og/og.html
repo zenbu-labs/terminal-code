@@ -1,0 +1,292 @@
+<!doctype html>
+<meta charset="utf-8" />
+<!-- The og card: one terminal window split in two, Claude Code on the left and
+     terminal-code (VS Code) on the right. Rebuilt from real 1x screenshots of
+     both running in a stock terminal: every position, size and color below
+     was measured off those screenshots. Render with scripts/gen-og.sh. -->
+<style>
+  @font-face { font-family: "JetBrains Mono"; src: url("../../assets/JetBrainsMono-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "JetBrains Mono"; src: url("../../assets/JetBrainsMono-Medium.ttf"); font-weight: 500; }
+  @font-face { font-family: "JetBrains Mono"; src: url("../../assets/JetBrainsMono-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: codicon; src: url("fonts/codicon.ttf"); }
+  @font-face { font-family: seti; src: url("fonts/seti.woff"); }
+
+  :root {
+    --term: #282c34;      /* ghostty background */
+    --chrome: #1d222b;    /* title bar, side bar, tabs, status bar */
+    --editor: #272c35;
+    --border: #454a51;
+    --fg: #e5e6e7;
+    --fg2: #a8abae;
+    --dim: #7a7c81;
+    --icon: #919396;
+    --accent: #6da7df;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: #0c0c0d;
+    font: 13px/1 "JetBrains Mono", monospace;
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* the ghostty window, drawn at its real size and scaled up to fill the card */
+  .win {
+    position: absolute; left: 46px; top: 34px;
+    width: 1013px; height: 512px;
+    zoom: 1.094;
+    border-radius: 13px;
+    background: var(--term);
+    overflow: hidden;
+    box-shadow:
+      0 0 0 0.5px rgba(255, 255, 255, 0.22) inset,
+      0 0 0 0.5px rgba(0, 0, 0, 0.7),
+      0 22px 50px rgba(0, 0, 0, 0.55),
+      0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+  .abs { position: absolute; }
+  .ci { position: absolute; font: 16px/16px codicon; color: var(--icon); width: 16px; height: 16px; }
+  .ts { position: absolute; font: 19.5px/22px seti; color: #2f9cbe; width: 22px; height: 22px; text-align: center; }
+  .t { position: absolute; white-space: pre; }
+
+  /* ghostty title bar */
+  .light { position: absolute; top: 9px; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25) inset; }
+
+  /* left pane: claude code, 46x28 cells of 8x17 */
+  .cc { position: absolute; left: 2px; top: 34px; width: 368px; height: 476px; overflow: hidden; letter-spacing: 0.2px; }
+  .cc div { position: absolute; left: 0; height: 17px; line-height: 17px; white-space: pre; }
+  .cc .w { color: #fff; } .cc .d { color: #999; } .cc .o { color: #d77757; } .cc .yl { color: #ffc009; }
+  .cc .g { display: inline-block; width: 8px; letter-spacing: 0; }
+  .cc .rule { width: 368px; height: 1px; background: #888; }
+  .clawd { position: absolute; background: #d77757; }
+
+  /* right pane: vscode fills its 80x28 cells */
+  .vsc { position: absolute; left: 371px; top: 34px; width: 640px; height: 476px; background: var(--chrome); overflow: hidden; }
+  .hline { position: absolute; height: 1px; background: var(--border); }
+  .vline { position: absolute; width: 1px; background: var(--border); }
+
+  .row { position: absolute; left: 0; width: 200px; height: 22px; line-height: 22px; }
+  .row.sel { background: #383d45; }
+  .row .t { top: 0; }
+  .row .ci { top: 3px; color: #9ea0a3; }
+  .row .ts { top: 0; }
+  .hdr { font-size: 11px; font-weight: 700; color: var(--fg2); }
+
+  .code { position: absolute; left: 201px; top: 87px; width: 439px; height: 367px; background: var(--editor); overflow: hidden; }
+  .ln { position: absolute; left: 0; width: 44px; text-align: right; height: 20px; line-height: 20px; color: #6c7076; }
+  .cl { position: absolute; left: 70px; height: 20px; line-height: 20px; white-space: pre; color: #fff; }
+  .k { color: #ff5c65; } .f { color: #6da7df; } .p { color: #ade1d8; } .y { color: #eec319; }
+  .s, .n { color: #cb95dd; } .u { color: #bfc0c2; }
+  .b0 { color: #ffd500; } .b1 { color: #ea68dc; } .b2 { color: #6da7df; }
+
+  .sb { position: absolute; top: 455px; height: 21px; line-height: 21px; font-size: 12px; color: var(--fg2); white-space: pre; }
+  .sbi { position: absolute; top: 458px; font: 14px/16px codicon; color: var(--fg2); }
+</style>
+
+<div class="win">
+  <div class="light" style="left: 9px; background: #ff5f57"></div>
+  <div class="light" style="left: 32px; background: #febc2e"></div>
+  <div class="light" style="left: 55px; background: #28c840"></div>
+
+  <!-- claude code: rows are 17px, columns 8px -->
+  <div class="cc">
+    <span class="clawd" style="left: 12px; top: 18px; width: 52px; height: 34px"></span>
+    <span class="clawd" style="left: 4px; top: 34px; width: 72px; height: 10px"></span>
+    <span class="clawd" style="left: 12px; top: 52px; width: 4px; height: 8px"></span>
+    <span class="clawd" style="left: 20px; top: 52px; width: 4px; height: 8px"></span>
+    <span class="clawd" style="left: 52px; top: 52px; width: 4px; height: 8px"></span>
+    <span class="clawd" style="left: 60px; top: 52px; width: 4px; height: 8px"></span>
+    <span class="clawd" style="left: 20px; top: 26px; width: 4px; height: 8px; background: #000"></span>
+    <span class="clawd" style="left: 52px; top: 26px; width: 4px; height: 8px; background: #000"></span>
+    <div style="top: 17px; left: 88px"><b class="w">Claude Code</b> <span class="d">v2.1.332</span></div>
+    <div style="top: 34px; left: 88px" class="d">Opus 5.5 · API Usage Billing</div>
+    <div style="top: 51px; left: 88px" class="d">~/my-app</div>
+
+    <div style="top: 85px; width: 368px; height: 34px; background: #373737"></div>
+    <div style="top: 85px" class="w"><span class="d"><span class="g">❯</span></span> please make no mistakes build vscode inside</div>
+    <div style="top: 102px" class="w">  the terminal</div>
+
+    <div style="top: 136px" class="w">  Inspecting the project and checking for</div>
+    <div style="top: 153px" class="w">  existing tools</div>
+    <div style="top: 170px" class="d">  <span class="g">⎿</span>  $ ls -la && git log --oneline | head; cat</div>
+    <div style="top: 187px" class="d">     package.json 2>/dev/null | head -40;</div>
+    <div style="top: 204px" class="d">     which terminal-code tode 2>/dev/null</div>
+
+    <div style="top: 391px" class="d"><span class="o">· Seasoning…</span> (6s · <span class="g">↓</span> 253 tokens · thinking)</div>
+    <div style="top: 416px" class="rule"></div>
+    <div style="top: 425px" class="d"><span class="g">❯</span></div>
+    <div style="top: 426px; left: 16px; width: 8px; height: 15px; background: #fff"></div>
+    <div style="top: 450px" class="rule"></div>
+    <div style="top: 459px" class="d">  <span class="yl"><span class="g">▸</span><span class="g">▸</span> auto mode on</span> · esc to interrupt</div>
+  </div>
+  <div class="abs" style="left: 370px; top: 34px; width: 1px; height: 476px; background: #15181d"></div>
+
+  <div class="vsc">
+    <!-- title bar: 0..29 -->
+    <div class="t" style="left: 0; width: 640px; top: 8px; text-align: center; color: var(--fg2)">jsonc.ts</div>
+    <div class="ci" style="left: 462px; top: 7px">&#xebeb;</div>
+    <div class="ci" style="left: 488px; top: 7px">&#xebf3;</div>
+    <div class="ci" style="left: 514px; top: 7px">&#xebf2;</div>
+    <div class="ci" style="left: 540px; top: 7px">&#xebf4;</div>
+    <div class="ci" style="left: 566px; top: 7px">&#xec4f;</div>
+    <div class="ci" style="left: 592px; top: 7px">&#xeb99;</div>
+    <div class="ci" style="left: 618px; top: 7px">&#xeb51;</div>
+    <div class="hline" style="left: 0; width: 640px; top: 29px"></div>
+
+    <!-- activity bar (top of the side bar): 30..64 -->
+    <div class="ci" style="left: 15px; top: 39px">&#xeb94;</div>
+    <div class="ci" style="left: 46px; top: 39px; color: #e7e7e7">&#xeaf0;</div>
+    <div class="abs" style="left: 44px; top: 63px; width: 22px; height: 1px; background: #e7e7e7"></div>
+    <div class="ci" style="left: 73px; top: 39px">&#xea6d;</div>
+    <div class="ci" style="left: 99px; top: 39px">&#xec6f;</div>
+    <div class="abs" style="left: 107px; top: 47px; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); color: #1d222b; font-size: 9px; font-weight: 700; line-height: 13px; text-align: center">1</div>
+    <div class="ci" style="left: 125px; top: 39px">&#xeb91;</div>
+    <div class="ci" style="left: 151px; top: 39px">&#xeae6;</div>
+    <div class="hline" style="left: 0; width: 640px; top: 64px"></div>
+
+    <!-- side bar: explorer -->
+    <div class="t hdr" style="left: 20px; top: 77px; font-weight: 400">EXPLORER</div>
+    <div class="ci" style="left: 171px; top: 74px">&#xea7c;</div>
+    <div class="ci" style="left: 4px; top: 103px; color: #9ea0a3">&#xeab4;</div>
+    <div class="t hdr" style="left: 20px; top: 106px">TERMINAL-CODE</div>
+    <div id="tree"></div>
+    <div class="abs" style="left: 16px; top: 144px; width: 1px; height: 264px; background: #585c63"></div>
+    <div class="hline" style="left: 0; width: 200px; top: 410px"></div>
+    <div class="ci" style="left: 4px; top: 414px; color: #9ea0a3">&#xeab6;</div>
+    <div class="t hdr" style="left: 20px; top: 417px">OUTLINE</div>
+    <div class="hline" style="left: 0; width: 200px; top: 432px"></div>
+    <div class="ci" style="left: 4px; top: 436px; color: #9ea0a3">&#xeab6;</div>
+    <div class="t hdr" style="left: 20px; top: 439px">TIMELINE</div>
+    <div class="vline" style="left: 200px; top: 30px; height: 424px"></div>
+
+    <!-- tabs: 30..64 -->
+    <div class="ts" style="left: 211px; top: 37px">&#xe099;</div>
+    <div class="t" style="left: 233px; top: 41px; color: var(--dim)">main.ts</div>
+    <div class="vline" style="left: 320px; top: 30px; height: 34px"></div>
+    <div class="abs" style="left: 321px; top: 30px; width: 123px; height: 35px; background: var(--editor); border-top: 1px solid var(--accent)"></div>
+    <div class="ts" style="left: 331px; top: 37px">&#xe099;</div>
+    <div class="t" style="left: 353px; top: 41px; color: #fff">jsonc.ts</div>
+    <div class="ci" style="left: 423px; top: 39px; color: #e5e6e7">&#xea76;</div>
+    <div class="vline" style="left: 444px; top: 30px; height: 34px"></div>
+    <div class="ci" style="left: 584px; top: 39px">&#xeb56;</div>
+    <div class="ci" style="left: 611px; top: 39px">&#xea7c;</div>
+
+    <!-- breadcrumbs: 65..87 -->
+    <div class="abs" style="left: 201px; top: 65px; width: 439px; height: 22px; background: var(--editor)"></div>
+    <div class="t" style="left: 218px; top: 69px; color: var(--dim)">src</div>
+    <div class="ci" style="left: 242px; top: 68px; color: var(--dim)">&#xeab6;</div>
+    <div class="ts" style="left: 256px; top: 65px">&#xe099;</div>
+    <div class="t" style="left: 279px; top: 69px; color: var(--dim)">jsonc.ts</div>
+    <div class="ci" style="left: 342px; top: 68px; color: var(--dim)">&#xeab6;</div>
+    <div class="t" style="left: 358px; top: 69px; color: var(--dim)">…</div>
+
+    <!-- editor: 87..454, 20px lines -->
+    <div class="code">
+      <div class="abs" style="left: 0; top: 0; width: 439px; height: 20px; background: #2d323b"></div>
+      <div class="abs" style="left: 454px; top: 0; width: 13px; height: 2px; background: var(--accent)"></div>
+      <div id="code"></div>
+      <div class="abs" style="left: 70px; top: 1px; width: 2px; height: 18px; background: var(--accent)"></div>
+    </div>
+
+    <!-- status bar: 455..476 -->
+    <div class="hline" style="left: 0; width: 640px; top: 454px"></div>
+    <div class="sbi" style="left: 10px">&#xeb3a;</div>
+    <div class="sbi" style="left: 44px">&#xec6c;</div>
+    <div class="sb" style="left: 65px">main*</div>
+    <div class="sbi" style="left: 108px">&#xea77;</div>
+    <div class="sbi" style="left: 140px">&#xea87;</div>
+    <div class="sb" style="left: 162px">0</div>
+    <div class="sbi" style="left: 178px">&#xea6c;</div>
+    <div class="sb" style="left: 200px">0</div>
+    <div class="sb" style="left: 270px">Ln 1, Col 1</div>
+    <div class="sb" style="left: 366px">Spaces: 2</div>
+    <div class="sb" style="left: 448px">UTF-8</div>
+    <div class="sb" style="left: 501px">{} TypeScript</div>
+    <div class="sbi" style="left: 616px">&#xeb9a;</div>
+  </div>
+</div>
+
+<script>
+  /* explorer rows, 22px each from y=122 */
+  const rows = [
+    ["src", 0, "open"],
+    ["bridge", 1, "dir"],
+    ["codeserver", 1, "dir"],
+    ["shortcuts", 1, "dir"],
+    ["theme", 1, "dir"],
+    ["bridge.ts", 1],
+    ["ipc.ts", 1],
+    ["jsonc.ts", 1, "sel"],
+    ["launch.ts", 1],
+    ["livesync.ts", 1],
+    ["main.ts", 1],
+    ["onboarding.ts", 1],
+    ["profile.ts", 1],
+  ];
+  document.getElementById("tree").innerHTML = rows
+    .map(([name, depth, kind], i) => {
+      const x = 30 + depth * 12;
+      const lead =
+        kind === "open" || kind === "dir"
+          ? `<div class="ci" style="left:${x - 16}px">${kind === "open" ? "&#xeab4;" : "&#xeab6;"}</div>`
+          : `<div class="ts" style="left:${x - 22}px">&#xe099;</div>`;
+      return `<div class="row${kind === "sel" ? " sel" : ""}" style="top:${122 + i * 22}px">${lead}<div class="t" style="left:${x}px">${name}</div></div>`;
+    })
+    .join("");
+
+  /* the real top of src/jsonc.ts */
+  const src = `function skipLineComment(source: string, at: number): number {
+  const end = source.indexOf("\\n", at);
+  return end < 0 ? source.length : end;
+}
+
+function skipBlockComment(source: string, at: number): number {
+  const end = source.indexOf("*/", at + 2);
+  return end < 0 ? source.length : end + 2;
+}
+
+function readString(source: string, at: number): { value: string; end: number } {
+  let index = at + 1;
+  let value = "";
+  while (index < source.length) {
+    const ch = source[index];
+    if (ch === "\\\\") {
+      value += source[index + 1] ?? "";
+      index += 2;`;
+
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const KW = new Set(["function", "const", "let", "return", "while", "if", "continue"]);
+  const TYPES = new Set(["string", "number"]);
+  const PARAMS = new Set(["source", "at"]);
+  let depth = 0;
+  const lines = src.split("\n").map((line) => {
+    let out = "";
+    const re = /("(?:\\.|[^"\\])*")|([A-Za-z_]\w*)|(\d+)|([(){}\[\]])|([=<>?:+\-*/|&!]+)|([,.;])|(\s+)/g;
+    let m;
+    while ((m = re.exec(line))) {
+      const [tok, str, id, num, br, op, punct] = m;
+      let cls = "";
+      if (str) cls = "s";
+      else if (id) {
+        if (KW.has(id)) cls = "k";
+        else if (TYPES.has(id)) cls = "y";
+        else if (line[re.lastIndex] === "(") cls = "f";
+        else if (PARAMS.has(id)) cls = "p";
+      } else if (num) cls = "n";
+      else if (br) {
+        if ("({[".includes(br)) cls = "b" + (depth++ % 3);
+        else cls = "b" + (--depth % 3);
+      } else if (op) cls = "k";
+      else if (punct) cls = "u";
+      out += cls ? `<span class="${cls}">${esc(tok)}</span>` : esc(tok);
+    }
+    return out;
+  });
+  document.getElementById("code").innerHTML = lines
+    .map((html, i) => {
+      const guide = html.startsWith(" ") ? `<div class="abs" style="left:70px;top:${i * 20}px;width:1px;height:20px;background:#3d424a"></div>` : "";
+      return `<div class="ln" style="top:${i * 20}px;${i === 0 ? "color:#fff" : ""}">${i + 1}</div>${guide}<div class="cl" style="top:${i * 20}px">${html}</div>`;
+    })
+    .join("");
+</script>

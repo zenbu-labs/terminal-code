@@ -10,10 +10,7 @@ export default function Home() {
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-[880px] px-5 sm:px-8">
-        {/* the left rail is an indent now rather than an index — with one
-            section left there is no sequence to number */}
-        <div className="grid grid-cols-1 gap-8 py-16 sm:grid-cols-[64px_1fr] sm:py-24">
-          <div className="hidden sm:block" aria-hidden />
+        <div className="grid grid-cols-1 gap-8 py-16 sm:py-24">
           <div className="min-w-0">
             <h1 className="text-[20px] leading-[1.22] font-medium tracking-[-0.02em] text-text sm:text-[26px] sm:whitespace-nowrap">
               VS Code inside your{" "}
@@ -31,9 +28,8 @@ export default function Home() {
 
         <div className="rule" aria-hidden />
 
-        {/* the demo sits in the same column as the text, indent and all */}
-        <div className="grid grid-cols-1 gap-8 py-12 sm:grid-cols-[64px_1fr] sm:py-14">
-          <div className="hidden sm:block" aria-hidden />
+        {/* the demo sits in the same column as the text */}
+        <div className="grid grid-cols-1 gap-8 py-12 sm:py-14">
           <VideoPlayer
             dark={{
               src: "/demo-dark.mp4",
@@ -51,15 +47,13 @@ export default function Home() {
 
         <div className="rule" aria-hidden />
 
-        <div className="grid grid-cols-1 gap-6 pt-12 sm:grid-cols-[64px_1fr] sm:gap-8 sm:pt-14">
-          <div className="hidden sm:block" aria-hidden />
+        <div className="grid grid-cols-1 gap-6 pt-12 sm:gap-8 sm:pt-14">
           <Usage />
         </div>
 
         <div className="rule mt-12 sm:mt-14" aria-hidden />
 
-        <div className="grid grid-cols-1 gap-6 pt-12 sm:grid-cols-[64px_1fr] sm:gap-8 sm:pt-14">
-          <div className="hidden sm:block" aria-hidden />
+        <div className="grid grid-cols-1 gap-6 pt-12 sm:gap-8 sm:pt-14">
           <div className="min-w-0">
             <h2 className="text-[15px] font-medium tracking-[-0.01em] text-text">
               How does it work?
